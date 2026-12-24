@@ -1,0 +1,9 @@
+# src files that exist only in some versions: <path or folder/> <versions>
+# 1.20.1 is Forge + Fabric: its forge/ project lives whole in versions/1.20.1/forge/.
+neoforge/ 1.21.1 26.1.2 26.2 26.3 26.4
+fabric/src/main/java/gtnhqol/tasknh/fabric/mixin/ 1.20.1 1.21.1
+# FTB Quests and FTB Library have nothing after 26.1.2
+common/src/main/java/gtnhqol/tasknh/ftb/ 1.20.1 1.21.1 26.1.2
+common/src/main/java/gtnhqol/tasknh/mixin/ftb/ 1.20.1 1.21.1 26.1.2
+common/src/main/resources/assets/tasknh/sidebar_buttons.json 1.20.1
+common/src/main/resources/assets/tasknh/sidebar_buttons/ 1.21.1 26.1.2

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "A team task board ported from GT New Horizons' TaskNH. Install it on the server and on every client. Not affiliated with the GTNH team.",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "environment": "*",
+  "mixins": ["tasknh.mixins.json", "tasknh.ftb.mixins.json", "tasknh.map.mixins.json"],
+  "entrypoints": {
+    "main": ["gtnhqol.tasknh.fabric.FabricEntry"],
+    "client": ["gtnhqol.tasknh.fabric.FabricClient"],
+    "jei_mod_plugin": ["gtnhqol.tasknh.jei.TaskJeiPlugin"],
+    "journeymap": [{"adapter": "tasknh-journeymap", "value": "gtnhqol.tasknh.client.map.JourneyMapTasks"}]
+  },
+  "languageAdapters": {
+    "tasknh-journeymap": "gtnhqol.tasknh.fabric.JourneyMapAdapter"
+  },
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "notenoughitems": "*",
+    "jei": "*",
+    "ftbteams": "*"
+  }
+}

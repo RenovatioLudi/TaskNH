@@ -1,0 +1,9 @@
+{
+  "icon": [
+    "tasknh:textures/sidebar_icon.png"
+  ],
+  "sort_index": 180,
+  "click": [
+    "custom:tasknh:open_gui"
+  ]
+}

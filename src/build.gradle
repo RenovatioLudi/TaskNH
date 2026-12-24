@@ -1,0 +1,55 @@
+//#if 1.20.1
+// Nothing is built here; see forge/build.gradle and fabric/build.gradle.
+//#else
+// Nothing is built here; see neoforge/build.gradle and fabric/build.gradle.
+//#endif
+allprojects {
+    group = mod_group_id
+    version = mod_version
+
+    // JEI's API jars, compiled against and never bundled. NEI Rewrite serves the same API.
+    repositories {
+        maven {
+            url = 'https://maven.blamejared.com'
+            content { includeGroup 'mezz.jei' }
+        }
+        // The map mods and FTB mods TaskNH adds to when they are installed, downloaded by fetch-libs.py
+        maven {
+            url = file("${rootDir}/../../libs/maven")
+            metadataSources { artifact() }
+            content { includeGroup 'local' }
+        }
+    }
+}
+
+// NEI Rewrite (mod id notenoughitems) is an optional dependency: the mod compiles against its dev jar so it can call
+// codechicken.nei.api.API, and the jar is never bundled. The jars come from the NEI port's tools/build.sh
+// (dist/dev/notenoughitems-DEV-<mc>-<loader>.jar). Set NEI_DEV_DIR (or -Pnei_dev_dir=...) when they are somewhere else.
+// The default path is relative to Versions/<mc>/ of a mod folder next to this one (QOL mods/<mod>/Versions/<mc>).
+ext.neiDevJar = { String loader ->
+    def dir = System.getenv('NEI_DEV_DIR') ?: findProperty('nei_dev_dir') ?: "${rootDir}/../../../../NEI port/dist/dev"
+    def jar = file("$dir/notenoughitems-DEV-${minecraft_version}-${loader}.jar")
+    if (!jar.isFile()) {
+        throw new GradleException("NEI dev jar not found: $jar. Build it with the NEI port's tools/build.sh $minecraft_version, " +
+                "or point NEI_DEV_DIR at the folder that has it.")
+    }
+    return files(jar)
+}
+
+// Every jar carries the mod's license texts and third-party notices (GPL and LGPL require it), with the mod id in each
+// file name so mods don't clash: META-INF/LICENSE_<modid>, META-INF/COPYING_<modid>, ...
+subprojects {
+    tasks.matching { it.name == 'jar' || it.name == 'sourcesJar' }.configureEach {
+        def home = file("${rootDir}/../..")
+        def texts = ['LICENSE', 'COPYING', 'COPYING.LESSER', 'THIRD_PARTY_NOTICES.md'].findAll { new File(home, it).isFile() }
+        if (!texts.contains('LICENSE') || (mod_license.startsWith('LGPL') && !texts.contains('COPYING'))) {
+            throw new GradleException("license files missing in ${home} (LGPL also needs the GPL-3.0 text as COPYING)")
+        }
+        texts.each { name ->
+            from(new File(home, name)) {
+                into 'META-INF'
+                rename { name.endsWith('.md') ? "${name.take(name.length() - 3)}_${mod_id}.md" : "${name}_${mod_id}" }
+            }
+        }
+    }
+}

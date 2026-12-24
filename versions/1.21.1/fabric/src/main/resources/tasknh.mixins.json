@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "gtnhqol.tasknh.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["HudBelowChatMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
