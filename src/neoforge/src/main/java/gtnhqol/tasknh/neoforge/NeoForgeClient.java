@@ -22,6 +22,8 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 //#if <=26.3
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+//#else
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 //#endif
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -33,12 +35,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //#if <=26.3
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 //#else
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 //#endif
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
@@ -111,7 +108,8 @@ public final class NeoForgeClient {
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerBelow(VanillaGuiLayers.CHAT,
                 Identifier.fromNamespaceAndPath(TaskNH.MODID, "hud"), (g, delta) -> TaskClient.hud(g)));
         //#else
-        hudBelowChat(modBus);
+        modBus.addListener((RegisterHudLayersEvent e) -> e.registerBelow(VanillaHudLayers.CHAT,
+                Identifier.fromNamespaceAndPath(TaskNH.MODID, "hud"), g -> TaskClient.hud(g)));
         //#endif
 
         if (ModList.get().isLoaded("xaerominimap")) XaeroMinimap.init();
@@ -139,57 +137,4 @@ public final class NeoForgeClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> TaskClient.joined());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> TaskClient.disconnect());
     }
-
-    //#if >26.3
-    /**
-     * NeoForge renamed its GUI layers to HUD layers during the 26.4 betas. The same jar has to load on builds from
-     * before and after, so the event, the layer names and the layer type are looked up by whichever name is there.
-     */
-    private static void hudBelowChat(IEventBus modBus) {
-        try {
-            Class<? extends Event> event = renamed("event.Register%sLayersEvent").asSubclass(Event.class);
-            Object chat = renamed("gui.Vanilla%sLayers").getField("CHAT").get(null);
-            Method register = null;
-            for (Method method : event.getMethods()) {
-                if (method.getName().equals("registerBelow") && method.getParameterCount() == 3) register = method;
-            }
-            if (register == null) throw new NoSuchMethodException(event.getName() + ".registerBelow");
-            Method below = register;
-            InvocationHandler draw = (proxy, method, args) -> {
-                if (method.getDeclaringClass() == Object.class) {
-                    return switch (method.getName()) {
-                        case "equals" -> proxy == args[0];
-                        case "hashCode" -> System.identityHashCode(proxy);
-                        default -> TaskNH.MODID + " hud";
-                    };
-                }
-                if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, args);
-                TaskClient.hud((GuiGraphicsExtractor) args[0]);
-                return null;
-            };
-            Object layer = Proxy.newProxyInstance(NeoForgeClient.class.getClassLoader(),
-                    new Class<?>[] {register.getParameterTypes()[2]}, draw);
-            Identifier id = Identifier.fromNamespaceAndPath(TaskNH.MODID, "hud");
-            modBus.addListener(EventPriority.NORMAL, false, event, e -> {
-                try {
-                    below.invoke(e, chat, id, layer);
-                } catch (ReflectiveOperationException ex) {
-                    throw new IllegalStateException("tasknh: could not add the HUD layer", ex);
-                }
-            });
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("tasknh: NeoForge's HUD layers are not as expected", e);
-        }
-    }
-
-    /** The class under its newer "Hud" name, else under the older "Gui" one. {@code %s} stands for that word. */
-    private static Class<?> renamed(String name) throws ClassNotFoundException {
-        String full = "net.neoforged.neoforge.client." + name;
-        try {
-            return Class.forName(String.format(full, "Hud"));
-        } catch (ClassNotFoundException e) {
-            return Class.forName(String.format(full, "Gui"));
-        }
-    }
-    //#endif
 }

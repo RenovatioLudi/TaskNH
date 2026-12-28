@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import gtnhqol.tasknh.client.ClientTasks;
 import gtnhqol.tasknh.client.TaskClient;
 import gtnhqol.tasknh.client.ui.Draw;
+import gtnhqol.tasknh.client.ui.KeyNames;
 import gtnhqol.tasknh.data.Task;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +72,7 @@ final class MapTasks {
     /** Whether a key pressed on a screen is Navigator's Action Key. */
     static boolean isActionKey(int code) {
         if (TaskClient.actionKey == null) return false;
-        InputConstants.Key key = InputConstants.getKey(TaskClient.actionKey.saveString());
+        InputConstants.Key key = InputConstants.getKey(KeyNames.withoutModifier(TaskClient.actionKey.saveString()));
         return key.getType() != InputConstants.Type.MOUSE && !key.equals(InputConstants.UNKNOWN)
                 && key.getValue() == code;
     }
