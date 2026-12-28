@@ -1,5 +1,7 @@
 # TaskNH
 
+[![CurseForge downloads](https://cf.way2muchnoise.eu/1899405.svg)](https://www.curseforge.com/minecraft/mc-mods/tasknh-modern)
+
 A team task board for Minecraft, ported from GT New Horizons' [TaskNH](https://github.com/GTNewHorizons/TaskNH) (tag `0.16.0`) to 1.20.1 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3 and 26.4 (NeoForge, Fabric). Not affiliated with the GTNH team. It adds no items or blocks.
 
 Install it on the server and on each player's client. A single-player world needs only the one jar. On 26.4 NeoForge it needs NeoForge 26.4.0.9-beta or newer.
