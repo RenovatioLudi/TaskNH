@@ -36,6 +36,7 @@ import journeymap.api.v2.common.waypoint.WaypointFactory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 
 /**
  * Task markers on JourneyMap, with the values Navigator 1.2.0 gives TaskNH's layer on JourneyMap 6. Loaded only by
@@ -83,7 +84,7 @@ public final class JourneyMapTasks implements IClientPlugin {
 
     private void addButton(FullscreenDisplayEvent.AddonButtonDisplayEvent event) {
         event.getThemeButtonDisplay().addThemeToggleButton(
-                net.minecraft.network.chat.Component.translatable("tasknh.map.button").getString(),
+                Component.translatable("tasknh.map.button").getString(),
                 Draw.texturePath("navigator/task_icon"), MapTasks.active, button -> toggle(button));
     }
 
@@ -166,7 +167,10 @@ public final class JourneyMapTasks implements IClientPlugin {
         }
         Task task = hovered == null ? null : ClientTasks.get(hovered);
         if (task != null) {
-            MapTasks.drawTooltip(new Draw(event.getGraphics()), task, event.getMouseX(), event.getMouseY());
+            // on JourneyMap 5, which GTNH ships, Navigator hands these lines to JourneyMap's own vanilla tooltip
+            new Draw(event.getGraphics()).tooltip(
+                    List.of(Component.literal(task.title), Component.literal(MapTasks.tooltipStatus(task))),
+                    event.getMouseX(), event.getMouseY());
         }
     }
 

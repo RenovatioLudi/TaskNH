@@ -277,7 +277,7 @@ public final class TaskScreen extends AbstractContainerScreen<BoardMenu> impleme
         for (Widget at = hoveredWidget; at != null; at = at.parent) {
             if (at.tooltip == null) continue;
             List<Component> lines = at.tooltip.get();
-            if (!lines.isEmpty()) d.tooltip(lines, mouseX, mouseY);
+            if (!lines.isEmpty()) d.windowTooltip(lines, mouseX, mouseY);
             break;
         }
     }
@@ -301,7 +301,8 @@ public final class TaskScreen extends AbstractContainerScreen<BoardMenu> impleme
     //#elif <=1.21.1
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
+        // vanilla's own call, not the same fill by hand: NEI draws its panels from it on Fabric
+        renderTransparentBackground(g);
         content(new Draw(g), mouseX, mouseY);
     }
 
@@ -321,7 +322,7 @@ public final class TaskScreen extends AbstractContainerScreen<BoardMenu> impleme
     //#elif <=26.3
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        g.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
+        extractTransparentBackground(g);
         content(new Draw(g), mouseX, mouseY);
     }
 
@@ -337,7 +338,7 @@ public final class TaskScreen extends AbstractContainerScreen<BoardMenu> impleme
     //#else
     @Override
     public void extractBackground(GuiGraphicsExtractor g) {
-        g.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
+        extractTransparentBackground(g);
         content(new Draw(g), g.mouseX(), g.mouseY());
     }
 

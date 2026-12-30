@@ -561,6 +561,8 @@ final class ListPage {
             }
             d.unscissor();
         }
+        // the held block goes over the zones and their label
+        d.raise();
         d.translate(mx - gripX - held.x, my - gripY - held.y);
         for (Widget child : held.children) {
             if (child.visible) child.draw(d, screen);
@@ -589,6 +591,9 @@ final class ListPage {
         int x = pane.x - TaskScreen.PADDING + (TaskScreen.WINDOW_W - boxW) / 2;
         int y = Math.max(2, panelTop - 9 - 6);
         d.push();
+        // three times: over the held block, which is two up and draws its icon higher still
+        d.raise();
+        d.raise();
         d.raise();
         d.fill(x, y, boxW, 12, Colors.PANEL);
         d.text(hint, x + 2, y + 2, color, true);

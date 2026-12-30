@@ -58,7 +58,7 @@ final class MapTasks {
         return Component.translatable(task.status.translationKey()).getString();
     }
 
-    /** Navigator's simple tooltip: white lines on black at alpha 180. */
+    /** Navigator's simple tooltip, which it draws itself on Xaero's map: white lines on black at alpha 180. */
     static void drawTooltip(Draw d, Task task, int mouseX, int mouseY) {
         String status = tooltipStatus(task);
         int x = mouseX + 16;

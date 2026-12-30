@@ -192,14 +192,66 @@ public final class Draw {
         //#endif
     }
 
-    /** A vanilla tooltip at the mouse. */
-    public void tooltip(List<Component> lines, int mouseX, int mouseY) {
+    /**
+     * ModularUI2's tooltip, which GTNH's TaskNH shows on its window: lines stay whole unless they do not fit beside
+     * the mouse, the text has no shadow. Values from RichTooltip and GuiDraw.drawTooltipBackground.
+     */
+    public void windowTooltip(List<Component> lines, int mouseX, int mouseY) {
+        int screenW = g.guiWidth();
+        int screenH = g.guiHeight();
+        List<FormattedCharSequence> text = wrap(lines, screenW);
+        int w = Math.min(widest(text), screenW - 14);
+        int x = mouseX + 12;
+        if (x + w + 8 > screenW) {
+            int room = screenW - 8 - x;
+            if (screenW - mouseX < mouseX) {
+                x = Math.max(8, x - 24 - w);
+                room = mouseX - 20;
+            }
+            text = wrap(lines, room);
+            w = widest(text);
+        }
+        int h = text.size() * 10 - 1;
+        int y = Math.max(8, Math.min(mouseY - 12, screenH - 8 - h));
+        push();
+        raise();
+        raise();
+        int back = 0xF0100010;
+        int top = 0x505000FF;
+        int bottom = 0x5028007F;
+        fill(x - 3, y - 4, w + 6, 1, back);
+        fill(x - 3, y + h + 3, w + 6, 1, back);
+        fill(x - 3, y - 3, w + 6, h + 6, back);
+        fill(x - 4, y - 3, 1, h + 6, back);
+        fill(x + w + 3, y - 3, 1, h + 6, back);
+        gradient(x - 3, y - 2, 1, h + 4, top, bottom);
+        gradient(x + w + 2, y - 2, 1, h + 4, top, bottom);
+        fill(x - 3, y - 3, w + 6, 1, top);
+        fill(x - 3, y + h + 2, w + 6, 1, bottom);
+        for (int i = 0; i < text.size(); i++) text(text.get(i), x, y + i * 10, 0xFFFFFFFF, false);
+        pop();
+    }
+
+    private List<FormattedCharSequence> wrap(List<Component> lines, int width) {
         List<FormattedCharSequence> wrapped = new ArrayList<>();
-        for (Component line : lines) wrapped.addAll(font.split(line, 200));
+        for (Component line : lines) wrapped.addAll(font.split(line, width));
+        return wrapped;
+    }
+
+    private int widest(List<FormattedCharSequence> lines) {
+        int width = 0;
+        for (FormattedCharSequence line : lines) width = Math.max(width, font.width(line));
+        return width - 1;
+    }
+
+    /** A vanilla tooltip at the mouse, for the map screens. Lines are not wrapped, as in 1.7.10. */
+    public void tooltip(List<Component> lines, int mouseX, int mouseY) {
+        List<FormattedCharSequence> text = new ArrayList<>();
+        for (Component line : lines) text.add(line.getVisualOrderText());
         //#if <=1.21.1
-        g.renderTooltip(font, wrapped, mouseX, mouseY);
+        g.renderTooltip(font, text, mouseX, mouseY);
         //#else
-        g.setTooltipForNextFrame(font, wrapped, mouseX, mouseY);
+        g.setTooltipForNextFrame(font, text, mouseX, mouseY);
         //#endif
     }
 }
